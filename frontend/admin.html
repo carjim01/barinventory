@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panel de Administración - Licorería</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="estilos.css">
+    <link rel="stylesheet" href="style_admin.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
+</head>
+
+<body>
+    <div class="sidebar">
+        <h2>Menu Admin</h2>
+        <ul>
+            <li><a href="#" onclick="mostrarSeccion('inicio')"><i class="fas fa-home"></i> <span>Inicio</span></a></li>
+            <li><a href="#" onclick="mostrarSeccion('usuarios')"><i class="fas fa-users"></i> <span>Usuarios</span></a>
+            </li>
+            <li><a href="#" onclick="mostrarSeccion('inventario')"><i class="fas fa-boxes"></i>
+                    <span>Inventario</span></a></li>
+            <li><a href="#" onclick="mostrarSeccion('reportes')"><i class="fas fa-chart-bar"></i>
+                    <span>Reportes</span></a></li>
+            <li><a href="#" onclick="mostrarSeccion('registro')"><i class="fas fa-history"></i>
+                    <span>Registro</span></a></li>
+            <li><a href="#" class="cerrar-sesion" onclick="logout()">Cerrar Sesión</a>
+        </ul>
+    </div>
+
+    <div class="main-content">
+        <header>
+            <h2><i class="fas fa-tachometer-alt"></i> PANEL DE ADMINISTRACIÓN</h2>
+            <div class="user-info">
+                <span id="user-info"></span>
+            </div>
+        </header>
+        <div class="user-info">
+            <span id="user-info"></span>
+            <div class="alert-indicator" id="alert-indicator" onclick="cargarAlertas()">
+                <i class="fas fa-bell"></i>
+                <span class="alert-count" id="alert-count">0</span>
+            </div>
+        </div>
+
+        <section id="inicio" class="seccion">
+            <h2><i class="fas fa-home"></i> Bienvenido Administrador</h2>
+            <p>Desde aquí puedes gestionar usuarios, inventario y ver reportes detallados del sistema.</p>
+
+            <div class="graficos-container">
+                <div class="grafico-card">
+                    <h3><i class="fas fa-chart-line"></i> Ventas Recientes</h3>
+                    <canvas id="ventasChart"></canvas>
+                </div>
+                <div class="grafico-card">
+                    <h3><i class="fas fa-boxes"></i> Stock por Categoría</h3>
+                    <canvas id="stockChart"></canvas>
+                </div>
+                <div class="grafico-card">
+                    <h3><i class="fas fa-exclamation-triangle"></i> Productos con Bajo Stock</h3>
+                    <canvas id="bajoStockChart"></canvas>
+                </div>
+                <div class="grafico-card">
+                    <h3><i class="fas fa-star"></i> Productos Más Vendidos</h3>
+                    <canvas id="ventasUsuarioChart"></canvas>
+                </div>
+            </div>
+        </section>
+
+        <section id="usuarios" class="seccion oculto">
+            <h2><i class="fas fa-users-cog"></i> Gestión de Usuarios</h2>
+
+            <div class="user-form">
+                <h3><i class="fas fa-user-plus"></i> Agregar Nuevo Usuario</h3>
+                <form id="add-user-form">
+                    <div class="form-group">
+                        <label for="user-name">Nombre completo</label>
+                        <input type="text" id="user-name" placeholder="Nombre completo" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="user-email">Correo electrónico</label>
+                        <input type="email" id="user-email" placeholder="Correo electrónico" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="user-password">Contraseña</label>
+                        <input type="password" id="user-password" placeholder="Contraseña" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="user-role">Rol</label>
+                        <select id="user-role" required>
+                            <option value="">Seleccionar rol</option>
+                            <option value="admin">Administrador</option>
+                            <option value="empleado">Empleado</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-user-plus"></i> Agregar Usuario
+                    </button>
+                </form>
+            </div>
+
+            <div class="table-container">
+                <h3><i class="fas fa-users"></i> Lista de Usuarios</h3>
+                <div class="table-responsive">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Nombre</th>
+                                <th>Correo</th>
+                                <th>Rol</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody id="users-table-body">
+                            <!-- Los usuarios se cargarán aquí con JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <section id="inventario" class="seccion oculto">
+            <h2><i class="fas fa-box-open"></i> Gestión de Inventario</h2>
+
+            <div class="inventario-container">
+                <div class="form-container">
+                    <h3><i class="fas fa-plus-circle"></i> Añadir Producto</h3>
+                    <form id="add-product-form">
+                        <div class="form-group">
+                            <label for="id_producto">ID Producto</label>
+                            <input type="text" id="id_producto" placeholder="ID Producto" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="product-name">Nombre</label>
+                            <input type="text" id="product-name" placeholder="Nombre" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="product-category">Categoría</label>
+                            <input type="text" id="product-category" placeholder="Categoría" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="product-price">Precio</label>
+                            <input type="number" id="product-price" placeholder="Precio" step="0.01" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="product-stock">Cantidad</label>
+                            <input type="number" id="product-stock" placeholder="Cantidad" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="product-expiration">Fecha De Vencimiento</label>
+                            <input type="date" id="product-vencimiento" placeholder="Fecha De Vencimiento" required>
+                        </div>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-plus-circle"></i> Añadir Producto
+                        </button>
+                    </form>
+                </div>
+                <div class="table-container">
+                    <h3><i class="fas fa-boxes"></i> Lista de Productos</h3>
+                    <div class="table-responsive">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Nombre</th>
+                                    <th>Categoría</th>
+                                    <th>Precio</th>
+                                    <th>Stock</th>
+                                    <th>Fecha De Vencimiento</th>
+                                    <th>Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody id="product-table-body">
+                                <!-- Los productos se cargarán aquí con JavaScript -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="registro" class="seccion oculto">
+            <h2><i class="fas fa-history"></i> Registro de Actividades</h2>
+
+            <div class="filtros-registro">
+                <div class="filter-group">
+                    <label for="filtro-fecha"><i class="fas fa-calendar"></i> Fecha</label>
+                    <input type="date" id="filtro-fecha" class="form-control">
+                </div>
+                <div class="filter-group">
+                    <label for="filtro-usuario"><i class="fas fa-user"></i> Usuario</label>
+                    <select id="filtro-usuario" class="form-control">
+                        <option value="">Todos los usuarios</option>
+                    </select>
+                </div>
+                <button class="apply-filters btn btn-primary" onclick="cargarRegistroActividades()">
+                    <i class="fas fa-filter"></i> Filtrar
+                </button>
+            </div>
+
+            <div class="table-container">
+                <div class="table-responsive">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Usuario</th>
+                                <th>Acción</th>
+                                <th>Fecha</th>
+                                <th>Detalles</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tabla-registro">
+                            <!-- Las actividades se cargarán aquí -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+        <section id="reportes" class="seccion oculto">
+            <h2><i class="fas fa-chart-pie"></i> Reportes Avanzados</h2>
+
+            <div class="report-filters">
+                <div class="filter-group">
+                    <label for="report-period"><i class="fas fa-calendar-alt"></i> Período</label>
+                    <select id="report-period" class="form-control">
+                        <option value="day">Hoy</option>
+                        <option value="week">Esta semana</option>
+                        <option value="month" selected>Este mes</option>
+                        <option value="year">Este año</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label for="report-category"><i class="fas fa-filter"></i> Categoría</label>
+                    <select id="report-category" class="form-control">
+                        <option value="">Todas las categorías</option>
+                        <option value="whisky">Whisky</option>
+                        <option value="vodka">Vodka</option>
+                        <option value="ron">Ron</option>
+                        <option value="tequila">Tequila</option>
+                        <option value="vino">Vino</option>
+                        <option value="cerveza">Cerveza</option>
+                    </select>
+                </div>
+                <button class="apply-filters btn btn-primary">
+                    <i class="fas fa-sync-alt"></i> Aplicar Filtros
+                </button>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-item">
+                    <div class="stat-label">Ventas Totales</div>
+                    <div class="stat-value">$0.00</div>
+                    <div class="stat-label"><span class="trend-indicator">0% <i
+                                class="fas fa-arrow-up trend-up"></i></span> vs mes anterior</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-label">Productos Vendidos</div>
+                    <div class="stat-value">0</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-label">Clientes Nuevos</div>
+                    <div class="stat-value">0</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-label">Ticket Promedio</div>
+                    <div class="stat-value">$0.00</div>
+                </div>
+            </div>
+
+            <div class="reportes-container">
+                <div class="reporte-card reporte-ventas">
+                    <h3><i class="fas fa-dollar-sign"></i> Ventas Totales</h3>
+                    <div class="reporte-valor" id="total-ventas">$0.00</div>
+                    <div class="mini-chart-container">
+                        <canvas id="miniVentasChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="reporte-card reporte-productos">
+                    <h3><i class="fas fa-trophy"></i> Productos Más Vendidos</h3>
+                    <div id="top-productos">
+                        <div class="no-data">Cargando datos...</div>
+                    </div>
+                </div>
+
+                <div class="reporte-card reporte-stock">
+                    <h3><i class="fas fa-boxes"></i> Niveles de Stock</h3>
+                    <div class="mini-chart-container">
+                        <canvas id="miniStockChart"></canvas>
+                    </div>
+                    <div class="stats-grid" style="margin-top: 15px;">
+                        <div class="stat-item">
+                            <div class="stat-label">Productos</div>
+                            <div class="stat-value" id="total-productos">0</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-label">Bajo Stock</div>
+                            <div class="stat-value" id="bajo-stock">0</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="reporte-card reporte-usuarios">
+                    <h3><i class="fas fa-user-tie"></i> Mejores Vendedores</h3>
+                    <div class="top-product-item">
+                        <div class="product-rank">1</div>
+                        <div class="product-name">Cargando...</div>
+                        <div class="product-sales">$0.00</div>
+                    </div>
+                    <div class="mini-chart-container" style="margin-top: 15px;">
+                        <canvas id="miniVendedoresChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <div class="reporte-card" style="margin-top: 25px;">
+                <h3><i class="fas fa-chart-line"></i> Tendencias de Ventas</h3>
+                <div style="height: 300px;">
+                    <canvas id="tendenciasChart"></canvas>
+                </div>
+            </div>
+        </section>
+    </div>
+
+
+    <!-- Modal para editar usuario -->
+    <div id="editUserModal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn" onclick="cerrarModal('editUserModal')">&times;</span>
+            <h2><i class="fas fa-user-edit"></i> Editar Usuario</h2>
+            <form id="edit-user-form">
+                <input type="hidden" id="edit-user-id">
+                <div class="form-group">
+                    <label for="edit-user-name">Nombre completo</label>
+                    <input type="text" id="edit-user-name" placeholder="Nombre completo" required>
+                </div>
+                <div class="form-group">
+                    <label for="edit-user-email">Correo electrónico</label>
+                    <input type="email" id="edit-user-email" placeholder="Correo electrónico" required>
+                </div>
+                <div class="form-group">
+                    <label for="edit-user-role">Rol</label>
+                    <select id="edit-user-role" required>
+                        <option value="admin">Administrador</option>
+                        <option value="empleado">Empleado</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-save"></i> Guardar Cambios
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <div class="modal" id="editProductModal">
+        <div class="modal-content">
+            <span class="close-btn" onclick="cerrarModal('editProductModal')">&times;</span>
+            <h2><i class="fas fa-edit"></i> Editar Producto</h2>
+            <form id="edit-product-form">
+                <input type="hidden" id="edit-product-id">
+                <div class="form-group">
+                    <label for="edit-product-id_producto">ID Producto:</label>
+                    <input type="text" id="edit-product-id_producto" readonly>
+                </div>
+                <div class="form-group">
+                    <label for="edit-product-name">Nombre:</label>
+                    <input type="text" id="edit-product-name" required>
+                </div>
+                <div class="form-group">
+                    <label for="edit-product-category">Categoría:</label>
+                    <input type="text" id="edit-product-category" required>
+                </div>
+                <div class="form-group">
+                    <label for="edit-product-price">Precio:</label>
+                    <input type="number" id="edit-product-price" step="0.01" required>
+                </div>
+                <div class="form-group">
+                    <label for="edit-product-stock">Cantidad:</label>
+                    <input type="number" id="edit-product-stock" required>
+                </div>
+                <div class="form-group">
+                    <label for="edit-product-vencimiento">Fecha De Vencimiento:</label>
+                    <input type="date" id="edit-product-vencimiento" required>
+                </div>
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-save"></i> Guardar Cambios
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="script_admin.js"></script>
+</body>
+
+</html>
